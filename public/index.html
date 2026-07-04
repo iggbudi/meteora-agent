@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0a12">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Pi Agents">
+  <meta name="description" content="Multi-agent decision layer for Meteora DLMM pools powered by Pi SDK">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
+  <link rel="apple-touch-icon" href="/icons/icon-192.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/nav.css">
+  <link rel="stylesheet" href="/css/edu.css">
+  <link rel="stylesheet" href="/css/about.css">
+  <link rel="stylesheet" href="/css/beginner.css">
+  <title>Pi Multi-Agent Meteora DLMM</title>
+</head>
+<body>
+  <!-- Animated Background -->
+  <div class="bg-canvas" aria-hidden="true">
+    <div class="grid"></div>
+  </div>
+
+  <!-- Error Toast -->
+  <div id="errorToast" class="error-toast" role="alert">
+    <span>⚠️</span>
+    <span class="toast-text"></span>
+  </div>
+
+  <!-- Navigation Bar -->
+  <nav class="nav-bar" role="navigation" aria-label="Main navigation">
+    <div class="nav-brand">
+      <span class="nav-brand-text">Pi Agents</span>
+    </div>
+    <div class="nav-links" id="navLinks">
+      <button class="nav-link active" data-view="decision" aria-current="page">
+        <span class="nav-link-text">Analisis</span>
+      </button>
+      <button class="nav-link" data-view="edu">
+        <span class="nav-link-text">Edukasi</span>
+      </button>
+      <button class="nav-link" data-view="about">
+        <span class="nav-link-text">About</span>
+      </button>
+    </div>
+    <button class="nav-mobile-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
+      <span class="hamburger"></span>
+    </button>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="container">
+
+    <!-- ==================== VIEW: Analisis (Beginner Flow) ==================== -->
+    <div id="view-decision" class="view active">
+      <!-- Step 1: Input Token -->
+      <div id="step1" class="beginner-step active">
+        <header class="header">
+          <h1>Pi Meteora Agents</h1>
+          <p class="subtitle">Analisis pool terbaik untuk token Anda</p>
+        </header>
+
+        <div class="beginner-input-section">
+          <label class="beginner-input-label">Masukkan token:</label>
+          <input 
+            type="text" 
+            id="beginnerTokenInput" 
+            class="beginner-token-input" 
+            placeholder="Contoh: SOL, BONK, JUP"
+            autocomplete="off"
+          >
+          <button id="beginnerSearchBtn" class="btn btn-primary">
+            Cari Pool
+          </button>
+        </div>
+
+        <div class="beginner-popular-tokens">
+          <p class="beginner-popular-label">Token populer:</p>
+          <div class="beginner-token-chips">
+            <button class="beginner-chip" data-token="SOL">SOL</button>
+            <button class="beginner-chip" data-token="BONK">BONK</button>
+            <button class="beginner-chip" data-token="JUP">JUP</button>
+            <button class="beginner-chip" data-token="WIF">WIF</button>
+            <button class="beginner-chip" data-token="RAY">RAY</button>
+            <button class="beginner-chip" data-token="USDC">USDC</button>
+            <button class="beginner-chip" data-token="JTO">JTO</button>
+            <button class="beginner-chip" data-token="WEN">WEN</button>
+            <button class="beginner-chip" data-token="ORCA">ORCA</button>
+            <button class="beginner-chip" data-token="PYTH">PYTH</button>
+          </div>
+        </div>
+
+        <div id="beginnerLoading1" class="beginner-loading hidden">
+          <div class="spinner"></div>
+          <p>Mencari pool terbaik...</p>
+        </div>
+      </div>
+
+      <!-- Step 2: Pilih Pool -->
+      <div id="step2" class="beginner-step">
+        <div class="beginner-step-header">
+          <h2>Top pools untuk <span id="beginnerSelectedToken"></span></h2>
+          <p class="subtitle">Pilih pool yang ingin dianalisis</p>
+        </div>
+
+        <!-- Dry-run toggle -->
+        <div class="dryrun-toggle">
+          <label class="toggle-label">
+            <input type="checkbox" id="beginnerDryRun" checked>
+            <span class="toggle-switch"></span>
+            <span class="toggle-text">Mode Simulasi <span class="toggle-hint">(cepat, tanpa Pi SDK)</span></span>
+          </label>
+        </div>
+
+        <div id="beginnerPoolList" class="beginner-pool-list"></div>
+
+        <button id="beginnerBackToStep1" class="btn btn-secondary">
+          ← Kembali
+        </button>
+      </div>
+
+      <!-- Step 3: Hasil Analisis -->
+      <div id="step3" class="beginner-step">
+        <div id="beginnerAnalysisResult" class="beginner-result-card"></div>
+
+        <div class="beginner-action-buttons">
+          <button id="beginnerAnalyzeAnother" class="btn btn-primary">
+            Analisis Pool Lain
+          </button>
+          <button id="beginnerExportBtn" class="btn btn-secondary">
+            📥 Unduh Hasil
+          </button>
+        </div>
+
+        <!-- 13-4: History panel -->
+        <div class="history-panel">
+          <div class="history-header">
+            <h3>📋 Riwayat Analisis</h3>
+            <div class="history-controls">
+              <input type="text" id="historySearch" class="history-search" placeholder="Cari token..." autocomplete="off">
+              <select id="historyFilter" class="history-filter">
+                <option value="">Semua</option>
+                <option value="BUY">BUY</option>
+                <option value="SELL">SELL</option>
+                <option value="HOLD">HOLD</option>
+                <option value="WAIT">WAIT</option>
+                <option value="AVOID">AVOID</option>
+              </select>
+              <button id="historyClear" class="btn btn-secondary btn-sm">🗑️ Hapus</button>
+            </div>
+          </div>
+          <div id="historyList" class="history-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== VIEW: Edukasi ==================== -->
+    <div id="view-edu" class="view">
+      <header class="header">
+        <h1>Edukasi Meteora DLMM</h1>
+        <p class="subtitle">Pelajari konsep DLMM, strategi LP, dan ekosistem Meteora</p>
+      </header>
+
+      <!-- Search -->
+      <div class="edu-search">
+        <span class="edu-search-icon" aria-hidden="true"></span>
+        <input type="text" class="edu-search-input" id="eduSearch" placeholder="Cari topik... (e.g. bin step, strategy, LP Army)" autocomplete="off" spellcheck="false">
+      </div>
+
+      <!-- Layout: TOC + Content -->
+      <div class="edu-layout">
+        <!-- Table of Contents -->
+        <aside class="edu-toc" id="eduToc">
+          <button class="toc-toggle" id="tocToggle">
+            <span class="toc-toggle-icon">▼</span>
+            <span>Daftar Isi</span>
+          </button>
+          <div class="toc-title">Daftar Isi</div>
+          <div id="tocLinks"></div>
+          <div class="toc-count" id="tocCount"></div>
+        </aside>
+
+        <!-- Content -->
+        <div class="edu-content" id="eduContent"></div>
+      </div>
+
+      <!-- No results -->
+      <div id="eduNoResults" class="edu-no-results" style="display:none">
+        <p>Tidak ditemukan topik yang cocok. Coba kata kunci lain — misalnya bin step, liquidity, atau strategi.</p>
+      </div>
+    </div>
+
+    <!-- Back to top button -->
+    <button class="edu-back-top" id="eduBackTop" aria-label="Back to top">↑</button>
+
+    <!-- ==================== VIEW: About ==================== -->
+    <div id="view-about" class="view">
+      <header class="header">
+        <h1>About Pi Agents</h1>
+        <p class="subtitle">Multi-agent decision layer untuk Meteora DLMM</p>
+      </header>
+
+      <div class="about-grid">
+        <!-- Project Info -->
+        <div class="about-card">
+          <div class="about-card-header">
+            <span class="about-card-title">Project</span>
+          </div>
+          <div class="about-info-row"><span class="about-info-label">Name</span><span class="about-info-value">pi-meteora-agents</span></div>
+          <div class="about-info-row"><span class="about-info-label">Version</span><span class="about-info-value version">v0.1.0</span></div>
+          <div class="about-info-row"><span class="about-info-label">Type</span><span class="about-info-value">Decision Layer (non-custodial)</span></div>
+          <div class="about-info-row"><span class="about-info-label">Output</span><span class="about-info-value">BUY | SELL | HOLD | WAIT | AVOID</span></div>
+          <div class="about-info-row"><span class="about-info-label">Network</span><span class="about-info-value">Solana</span></div>
+          <div class="about-info-row"><span class="about-info-label">Target</span><span class="about-info-value">Meteora DLMM Pools</span></div>
+        </div>
+
+        <!-- Tech Stack -->
+        <div class="about-card">
+          <div class="about-card-header">
+            <span class="about-card-title">Tech Stack</span>
+          </div>
+          <div class="about-tech">
+            <span class="about-tech-tag highlight">TypeScript</span>
+            <span class="about-tech-tag highlight">Pi SDK</span>
+            <span class="about-tech-tag">Express</span>
+            <span class="about-tech-tag">SSE</span>
+            <span class="about-tech-tag">PWA</span>
+            <span class="about-tech-tag">Meteora API</span>
+            <span class="about-tech-tag">Dexscreener</span>
+            <span class="about-tech-tag">Jupiter API</span>
+            <span class="about-tech-tag">Vanilla CSS</span>
+            <span class="about-tech-tag">Node.js</span>
+          </div>
+        </div>
+
+        <!-- Pipeline -->
+        <div class="about-card full-width">
+          <div class="about-card-header">
+            <span class="about-card-title">Pipeline</span>
+          </div>
+          <div class="about-pipeline">
+            <div class="about-pipeline-step"><span class="about-pipeline-step-icon">🔭</span> Scout</div>
+            <span class="about-pipeline-arrow">→</span>
+            <div class="about-pipeline-step"><span class="about-pipeline-step-icon">📊</span> Analyst</div>
+            <span class="about-pipeline-arrow">+</span>
+            <div class="about-pipeline-step"><span class="about-pipeline-step-icon">💬</span> Narrative</div>
+            <span class="about-pipeline-arrow">→</span>
+            <div class="about-pipeline-step"><span class="about-pipeline-step-icon">🎣</span> Dip Catcher</div>
+            <span class="about-pipeline-arrow">→</span>
+            <div class="about-pipeline-step final"><span class="about-pipeline-step-icon">🧠</span> Manager</div>
+          </div>
+        </div>
+
+        <!-- Agents -->
+        <div class="about-card full-width">
+          <div class="about-card-header">
+            <span class="about-card-title">Specialist Agents</span>
+          </div>
+          <div class="about-agents">
+            <div class="about-agent"><span class="about-agent-icon">🔭</span><div class="about-agent-info"><div class="about-agent-name">Scout</div><div class="about-agent-role">Pool discovery & validation</div></div></div>
+            <div class="about-agent"><span class="about-agent-icon">📊</span><div class="about-agent-info"><div class="about-agent-name">Analyst</div><div class="about-agent-role">TVL, volume, fee/TVL, bin step</div></div></div>
+            <div class="about-agent"><span class="about-agent-icon">💬</span><div class="about-agent-info"><div class="about-agent-name">Narrative Desk</div><div class="about-agent-role">Token narrative & sentiment</div></div></div>
+            <div class="about-agent"><span class="about-agent-icon">🎣</span><div class="about-agent-info"><div class="about-agent-name">Dip Catcher</div><div class="about-agent-role">Pullback entry detection</div></div></div>
+          </div>
+        </div>
+
+        <!-- Sprints -->
+        <div class="about-card">
+          <div class="about-card-header">
+            <span class="about-card-title">Sprints</span>
+          </div>
+          <div class="about-sprint"><span class="about-sprint-status done">✓</span><span class="about-sprint-name">Sprint 1 — Security Hardening</span></div>
+          <div class="about-sprint"><span class="about-sprint-status done">✓</span><span class="about-sprint-name">Sprint 2 — Reliability</span></div>
+          <div class="about-sprint"><span class="about-sprint-status done">✓</span><span class="about-sprint-name">Sprint 3 — Production DX</span></div>
+          <div class="about-sprint"><span class="about-sprint-status done">✓</span><span class="about-sprint-name">Sprint 4 — PWA & UI/UX</span></div>
+          <div class="about-sprint"><span class="about-sprint-status done">✓</span><span class="about-sprint-name">Sprint 5 — Screening Parity</span></div>
+          <div class="about-sprint"><span class="about-sprint-label planned">P6</span><span class="about-sprint-name">Sprint 6 — Token Intel</span></div>
+          <div class="about-sprint"><span class="about-sprint-label planned">P7</span><span class="about-sprint-name">Sprint 7 — Decision Memory</span></div>
+          <div class="about-sprint"><span class="about-sprint-label planned">P8</span><span class="about-sprint-name">Sprint 8 — Timing Signals</span></div>
+          <div class="about-sprint"><span class="about-sprint-status done">✓</span><span class="about-sprint-name">Sprint 9 — Quick Wins (Persona Alignment)</span></div>
+          <div class="about-sprint"><span class="about-sprint-status done">✓</span><span class="about-sprint-name">Sprint 10 — Action Layer</span></div>
+          <div class="about-sprint"><span class="about-sprint-status done">✓</span><span class="about-sprint-name">Sprint 11 — Token Intel (Narrative Data)</span></div>
+          <div class="about-sprint"><span class="about-sprint-status done">✓</span><span class="about-sprint-name">Sprint 12 — Dip Catcher Price Data</span></div>
+          <div class="about-sprint"><span class="about-sprint-status done">✓</span><span class="about-sprint-name">Sprint 13 — Compare & Memory</span></div>
+        </div>
+
+        <!-- Links -->
+        <div class="about-card">
+          <div class="about-card-header">
+            <span class="about-card-title">Links</span>
+          </div>
+          <div class="about-links">
+            <a class="about-link" href="https://docs.meteora.ag" target="blank" rel="noopener"><span class="about-link-text">Meteora Docs</span><span class="about-link-arrow">↗</span></a>
+            <a class="about-link" href="https://www.lparmy.com" target="blank" rel="noopener"><span class="about-link-text">LP Army</span><span class="about-link-arrow">↗</span></a>
+            <a class="about-link" href="https://www.lparmy.com/academy" target="blank" rel="noopener"><span class="about-link-text">LP Army Academy</span><span class="about-link-arrow">↗</span></a>
+            <a class="about-link" href="https://github.com/yunus-0x/meridian" target="blank" rel="noopener"><span class="about-link-text">Meridian (inspiration)</span><span class="about-link-arrow">↗</span></a>
+            <a class="about-link" href="https://github.com/MeteoraAg/dlmm-sdk" target="blank" rel="noopener"><span class="about-link-text">DLMM SDK</span><span class="about-link-arrow">↗</span></a>
+            <a class="about-link" href="https://app.meteora.ag" target="blank" rel="noopener"><span class="about-link-text">Meteora App</span><span class="about-link-arrow">↗</span></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="about-footer">
+        Built with ❤️ by <span class="about-footer-brand">Pi Agents</span> · Powered by <span class="about-footer-brand">Pi SDK</span> & <span class="about-footer-brand">Meteora DLMM</span>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
